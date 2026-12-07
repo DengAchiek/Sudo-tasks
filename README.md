@@ -1,4 +1,4 @@
-# Road Safety in Nairobi (RoadLens)
+# Road Safety in Victoria (RoadLens)
 
 **Team SUDO** | Moringa School capstone
 
@@ -18,13 +18,7 @@ The analysis lives in Jupyter notebooks, built and tested on the **Victoria, Aus
 
 ## Team
 
-| Member | Role |
-|---|---|
-| Moret Lasiti | Data Engineering and Analytics |
-| Brandon Mutua | Machine Learning |
-| Jewel Odoyo | Geospatial Engineering |
-| Achiek Dee Emmanuel | Backend and App Development |
-| Veronicah Mbugua | Project Lead, Dashboards, Documentation and Presentation |
+| Achiek Dee Emmanuel | Brandon Mutua | Jewel Odoyo | Moret Lasiti | Veronicah Mbugua |
 
 ---
 
