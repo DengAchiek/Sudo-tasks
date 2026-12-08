@@ -1,0 +1,178 @@
+{
+  "generatedAt": "2026-12-07T16:15:01Z",
+  "dataset": "Victoria_Road_Crash/data/processed/crashes_cleaned_master.csv",
+  "target": {
+    "column": "IS_SEVERE",
+    "positiveLabel": 1,
+    "positiveName": "Severe (fatal or serious)"
+  },
+  "split": {
+    "method": "Stratified random 80/20 split · random_state=42",
+    "trainRows": 162040,
+    "testRows": 40510,
+    "sourceStart": "2012-01-01",
+    "sourceEnd": "2026-03-28",
+    "testNonSevereRows": 25343,
+    "testSevereRows": 15167
+  },
+  "versions": {
+    "scikitLearn": "1.6.1",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2"
+  },
+  "classifiers": [
+    {
+      "name": "Logistic regression",
+      "artifact": "obj3_log_reg_pipeline.joblib",
+      "artifactSha256": "055caee0e04180ceea891fc311a65dd3ee9ce33caeb06439f4eddb1ce02427e8",
+      "artifactSizeBytes": 7850,
+      "artifactSizeKB": 7.666015625,
+      "inferenceMsPer1000": 2.64104200005022,
+      "accuracy": 0.6102690693655888,
+      "logLoss": 0.6614547259373511,
+      "balancedAccuracy": 0.6019568856880488,
+      "severePrecision": 0.4826313139788555,
+      "severeRecall": 0.568866618316081,
+      "severeF1": 0.5222128071662027,
+      "macroF1": 0.5965657999479504,
+      "rocAuc": 0.6404734441107616,
+      "averagePrecision": 0.49699200581708675,
+      "confusionMatrix": {
+        "trueNegative": 16094,
+        "falsePositive": 9249,
+        "falseNegative": 6539,
+        "truePositive": 8628
+      },
+      "features": [
+        "HOUR",
+        "MONTH",
+        "IS_WEEKEND",
+        "SPEED_ZONE_CLEAN",
+        "NO_OF_VEHICLES",
+        "NO_PERSONS",
+        "IS_INTERSECTION",
+        "IS_RAINING",
+        "ACCIDENT_TYPE_DESC",
+        "ROAD_GEOMETRY_DESC",
+        "RMA",
+        "ATMOSPH_COND_DESC",
+        "SURFACE_COND_DESC",
+        "DEG_URBAN_NAME"
+      ]
+    },
+    {
+      "name": "Histogram gradient boosting",
+      "artifact": "obj3_hgb_pipeline.joblib",
+      "artifactSha256": "4f0313e10b8bfaddfe44fa3dbb129e18add67534b2292abd7a9d099ddd2e2071",
+      "artifactSizeBytes": 588866,
+      "artifactSizeKB": 575.064453125,
+      "inferenceMsPer1000": 4.306750000012016,
+      "accuracy": 0.6180202419155764,
+      "logLoss": 0.6537427279335926,
+      "balancedAccuracy": 0.6098594625315538,
+      "severePrecision": 0.49138656641041467,
+      "severeRecall": 0.5773719258917387,
+      "severeF1": 0.5309203346671517,
+      "macroF1": 0.6043800540757478,
+      "rocAuc": 0.6538672651154948,
+      "averagePrecision": 0.5158438795702311,
+      "confusionMatrix": {
+        "trueNegative": 16279,
+        "falsePositive": 9064,
+        "falseNegative": 6410,
+        "truePositive": 8757
+      },
+      "features": [
+        "HOUR",
+        "MONTH",
+        "IS_WEEKEND",
+        "SPEED_ZONE_CLEAN",
+        "NO_OF_VEHICLES",
+        "NO_PERSONS",
+        "IS_INTERSECTION",
+        "IS_RAINING",
+        "ACCIDENT_TYPE_DESC",
+        "ROAD_GEOMETRY_DESC",
+        "RMA",
+        "ATMOSPH_COND_DESC",
+        "SURFACE_COND_DESC",
+        "DEG_URBAN_NAME"
+      ]
+    }
+  ],
+  "majorityBaseline": {
+    "name": "Always predict non-severe",
+    "accuracy": 0.6255986176252777,
+    "balancedAccuracy": 0.5,
+    "severePrecision": 0.0,
+    "severeRecall": 0.0,
+    "severeF1": 0.0
+  },
+  "clustering": {
+    "name": "K-means crash-location clusters",
+    "artifact": "obj1_ambulance_kmeans.joblib",
+    "artifactSha256": "224e6d3d4c4c371f1efdd573cb15462d15dc697991ed15c49bdfe5fc21c7375e",
+    "clusterCount": 10,
+    "holdoutPoints": 40253,
+    "silhouetteHaversine": 0.41663835160451124,
+    "meanDistanceToCenterKm": 23.623202040656597,
+    "medianDistanceToCenterKm": 15.462739893486471,
+    "sampledPoints": 2000,
+    "clusterCounts": [
+      17683,
+      462,
+      626,
+      998,
+      1317,
+      12002,
+      3339,
+      1570,
+      1437,
+      819
+    ],
+    "nonEmptyClusters": 10
+  },
+  "sizeComparison": {
+    "xAxis": "Uncompressed saved artifact size (KB)",
+    "latency": "Median CPU prediction time per 1,000 holdout rows; five timed runs after warm-up.",
+    "sizeNote": "These scikit-learn artifacts are not billion-parameter language models. Artifact size is used instead of parameter count; it is a storage-size proxy, not runtime RAM."
+  },
+  "interpretation": [
+    "Classifier precision, recall, and F1 are reported for the severe class; default artifact decision thresholds are used.",
+    "The majority baseline shows why accuracy alone is insufficient: it predicts no severe crashes.",
+    "K-means silhouette uses a deterministic 2,000-point sample and Haversine distance; it measures spatial cluster separation, not severity prediction.",
+    "These are retrospective Victorian crash-record results, not live response or dispatch performance."
+  ],
+  "history": [
+    {
+      "generatedAt": "2026-12-07T16:15:01Z",
+      "splitMethod": "Stratified random 80/20 split · random_state=42",
+      "sourceStart": "2012-01-01",
+      "sourceEnd": "2026-03-28",
+      "models": [
+        {
+          "name": "Logistic regression",
+          "artifact": "obj3_log_reg_pipeline.joblib",
+          "artifactSha256": "055caee0e04180ceea891fc311a65dd3ee9ce33caeb06439f4eddb1ce02427e8",
+          "artifactSizeKB": 7.666015625,
+          "inferenceMsPer1000": 2.64104200005022,
+          "accuracy": 0.6102690693655888,
+          "logLoss": 0.6614547259373511,
+          "severeF1": 0.5222128071662027,
+          "severeRecall": 0.568866618316081
+        },
+        {
+          "name": "Histogram gradient boosting",
+          "artifact": "obj3_hgb_pipeline.joblib",
+          "artifactSha256": "4f0313e10b8bfaddfe44fa3dbb129e18add67534b2292abd7a9d099ddd2e2071",
+          "artifactSizeKB": 575.064453125,
+          "inferenceMsPer1000": 4.306750000012016,
+          "accuracy": 0.6180202419155764,
+          "logLoss": 0.6537427279335926,
+          "severeF1": 0.5309203346671517,
+          "severeRecall": 0.5773719258917387
+        }
+      ]
+    }
+  ]
+}

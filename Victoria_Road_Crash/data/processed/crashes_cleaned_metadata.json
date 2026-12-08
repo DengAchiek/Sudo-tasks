@@ -1,0 +1,96 @@
+{
+  "exported_at": "2026-11-25T17:48:31.075113",
+  "output_file": "/content/data/processed/crashes_cleaned.csv",
+  "row_count": 202550,
+  "column_count": 46,
+  "columns": [
+    "ACCIDENT_NO",
+    "ACCIDENT_DATE",
+    "ACCIDENT_TIME",
+    "ACCIDENT_TYPE",
+    "ACCIDENT_TYPE_DESC",
+    "DAY_OF_WEEK",
+    "DAY_WEEK_DESC",
+    "DCA_CODE",
+    "DCA_DESC",
+    "LIGHT_CONDITION",
+    "NODE_ID",
+    "NO_OF_VEHICLES",
+    "NO_PERSONS_KILLED",
+    "NO_PERSONS_INJ_2",
+    "NO_PERSONS_INJ_3",
+    "NO_PERSONS_NOT_INJ",
+    "NO_PERSONS",
+    "POLICE_ATTEND",
+    "ROAD_GEOMETRY",
+    "ROAD_GEOMETRY_DESC",
+    "SEVERITY",
+    "SPEED_ZONE",
+    "RMA",
+    "NODE_ID_LOCATION",
+    "ROAD_ROUTE_1",
+    "ROAD_NAME",
+    "ROAD_TYPE",
+    "ROAD_NAME_INT",
+    "ROAD_TYPE_INT",
+    "DISTANCE_LOCATION",
+    "DIRECTION_LOCATION",
+    "EVENT_TYPE_DESC",
+    "OBJECT_TYPE_DESC",
+    "LATITUDE",
+    "LONGITUDE",
+    "LGA_NAME",
+    "DEG_URBAN_NAME",
+    "ATMOSPH_COND_DESC",
+    "SURFACE_COND_DESC",
+    "IS_SEVERE",
+    "HOUR",
+    "MONTH",
+    "IS_WEEKEND",
+    "SPEED_ZONE_CLEAN",
+    "IS_INTERSECTION",
+    "IS_RAINING"
+  ],
+  "transformations_applied": [
+    "1-to-1 deduplication and left merge of node (LATITUDE, LONGITUDE, LGA_NAME, DEG_URBAN_NAME), atmospheric_cond, and road_surface_cond onto accident table on ACCIDENT_NO.",
+    "Filtered out 4 non-injury anomaly records (SEVERITY == 4) to retain valid injury crashes (SEVERITY in [1, 2, 3]).",
+    "Created binary severity target IS_SEVERE (1 = Fatal or Serious Injury, 0 = Other Injury).",
+    "Extracted temporal features: HOUR, MONTH, and IS_WEEKEND from ACCIDENT_TIME and ACCIDENT_DATE.",
+    "Cleaned SPEED_ZONE into SPEED_ZONE_CLEAN by replacing non-standard codes (outside 30\u2013110 km/h) with NaN.",
+    "Engineered binary context indicators: IS_INTERSECTION and IS_RAINING."
+  ],
+  "project_notes": {
+    "data_sources": [
+      "Victoria Road Crash Relational Dataset (accident, node, atmospheric_cond, road_surface_cond, person, vehicle)",
+      "OpenStreetMap (OSMnx) routable drive network & posted speed limits for emergency route optimization"
+    ],
+    "study_period": "2012-01-01 to 2026-03-28",
+    "study_area_definition": "Statewide Victoria road network (prototype baseline for hotspot clustering, severity classification, and MILP station placement), with a focused 8 km urban road-graph corridor for emergency routing.",
+    "column_mapping_confirmed": true,
+    "data_quality_issues": [
+      "Auxiliary tables (node, atmospheric_cond, road_surface_cond) contained multiple rows per ACCIDENT_NO; deduplicated 1-to-1 before merging to preserve exact crash count (202,554 records).",
+      "SPEED_ZONE contained non-numeric/unknown codes (e.g., 777, 999); cleaned to valid posted limits (30\u2013110 km/h) with median imputation.",
+      "4 anomalous non-injury records (SEVERITY == 4) excluded so binary target IS_SEVERE cleanly separates Fatal/Serious (1, 2) from Other Injury (3).",
+      "Leakage variables (NO_PERSONS_KILLED, NO_PERSONS_INJ_2, NO_PERSONS_INJ_3) strictly excluded from model predictors."
+    ],
+    "analysis_findings": [
+      "Modelling dataset comprises 202,550 valid injury crashes; severe crash share (IS_SEVERE=1) is 37.4%.",
+      "Spatial Clustering: Haversine DBSCAN (250m radius) isolated dense urban crash blackspots, while severity-weighted K-Means (3x weight on fatal/serious) established baseline spatial centroids.",
+      "Severity Classification: Evaluated Logistic Regression (baseline) vs. tree ensembles (Random Forest & HistGradientBoosting) using a chronological 80/20 temporal split and balanced class weights; speed zone, accident type, road geometry, and urban context emerged as top severity drivers.",
+      "Ambulance Station Optimization (Stage 11): Formulated both Uncapacitated P-Median and Capacitated Facility Location (CFLP) MILP models via SciPy; CFLP prevents single-hub overload while maximizing demand coverage within a 10-minute response threshold.",
+      "Emergency Route Optimization (Stage 12): Verified exact optimality between Dijkstra and Admissible A* (Haversine / v_max heuristic) on OSMnx travel times, and mapped the Pareto trade-off between response time and historical crash-density exposure across penalty weights (alpha)."
+    ],
+    "limitations": [
+      "Crowdsourced or police-reported records may under-report minor crashes or vary in spatial precision.",
+      "Crash-only records lack traffic volume (AADT) denominators, so edge risk reflects historical crash density rather than true per-vehicle crash probability.",
+      "Historical road risk and static OSM speed limits do not capture real-time traffic congestion, weather disruptions, or active road closures.",
+      "Candidate ambulance sites were derived from high-volume arterial hubs rather than verified municipal land parcels or existing EMS depots."
+    ],
+    "next_steps": [
+      "Ingest Nairobi-specific crash records (e.g., NTSA / Ma3Route / crowdsourced feeds) and validate local coordinate accuracy.",
+      "Replace proxy arterial hubs with verified Nairobi hospitals, fire stations, and St. John / Red Cross ambulance dispatch depots.",
+      "Integrate live traffic speed APIs (e.g., Google Routes, HERE, or TomTom) for dynamic time-of-day routing.",
+      "Package spatial blackspots, station scenarios, and route trade-offs into an interactive decision-support dashboard."
+    ]
+  }
+}

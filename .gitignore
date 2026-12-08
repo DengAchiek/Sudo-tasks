@@ -1,4 +1,4 @@
-# Python
+# Python and notebook runtime files
 __pycache__/
 *.py[cod]
 *.egg-info/
@@ -7,30 +7,41 @@ __pycache__/
 .venv/
 venv/
 .env
-frontend/node_modules/
-frontend/dist/
-frontend/.env
-frontend/.env.local
+
+# RoadLens application build and local secrets
+Roadlens app/frontend/node_modules/
+Roadlens app/frontend/dist/
+Roadlens app/frontend/.env*
+!Roadlens app/frontend/.env.example
+!Roadlens app/frontend/.env.production
+Roadlens app/frontend/.wrangler/
+Roadlens app/instance/roadlens.sqlite3
 *.tsbuildinfo
 .wrangler/
-instance/roadlens.sqlite3
 
-# Editors / OS
+# Editor and operating-system files
 .DS_Store
 .vscode/
 .idea/
 
-# Generated outputs and large/private data
-data/raw/*
-!data/raw/.gitkeep
-data/interim/*
-!data/interim/.gitkeep
-data/processed/*
-!data/processed/.gitkeep
-data/external/*
-!data/external/.gitkeep
-models/*
-!models/README.md
-!models/.gitkeep
-
-# Keep report/presentation folders but ignore generated files if needed
+# Victoria derived data and model assets
+Victoria_Road_Crash/outputs/
+Victoria_Road_Crash/data/interim/*
+!Victoria_Road_Crash/data/interim/.gitkeep
+Victoria_Road_Crash/data/processed/*
+!Victoria_Road_Crash/data/processed/.gitkeep
+!Victoria_Road_Crash/data/processed/crashes_cleaned_master.csv
+!Victoria_Road_Crash/data/processed/crashes_cleaned_metadata.json
+!Victoria_Road_Crash/data/processed/crashes_geocoded_scored.csv
+!Victoria_Road_Crash/data/processed/obj4_candidate_stations.csv
+!Victoria_Road_Crash/data/processed/obj4_demand_zones.csv
+!Victoria_Road_Crash/data/processed/obj4_recommended_sites.csv
+!Victoria_Road_Crash/data/processed/obj4_scenarios.csv
+Victoria_Road_Crash/data/external/*
+!Victoria_Road_Crash/data/external/.gitkeep
+Victoria_Road_Crash/models/*
+!Victoria_Road_Crash/models/.gitkeep
+!Victoria_Road_Crash/models/README.md
+!Victoria_Road_Crash/models/all_trained_models.zip
+!Victoria_Road_Crash/models/evaluate_model_performance.py
+!Victoria_Road_Crash/models/requirements-evaluation.txt

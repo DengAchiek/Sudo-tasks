@@ -1,0 +1,5 @@
+Scenario,Status,Stations_Opened,Avg_Weighted_Response_Min,Pct_Demand_Within_10m,Max_Station_Load,Max_Capacity_Util_Pct
+P-Median (p=4),Optimal,4,11.26,80.3,1197.9,Unconstrained
+P-Median (p=6),Optimal,6,10.24,82.4,781.1,Unconstrained
+Capacitated (p=6),Optimal,6,10.29,80.3,524.0,97.6
+Capacitated (p=8),Optimal,8,9.64,83.8,453.2,84.4
