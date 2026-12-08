@@ -6,7 +6,7 @@ This repository contains the RoadLens dashboard and separate road-crash research
 
 - `Roadlens app/` — React/Vite frontend, Flask authentication shell, FastAPI scaffold, and Cloudflare Worker deployment files.
 - `Victoria_Road_Crash/` — Victorian source and supplied cleaned data, notebooks, the model archive, and preprocessing scripts. The requested `Road_Safety_in_australia.ipynb` is here.
-- `Nairobi_Road_Crash/` — Nairobi crash CSVs, CHIRPS rainfall rasters, and the Nairobi analysis notebook.
+- `Victoria_Road_Crash_One/` — Nairobi crash CSVs, CHIRPS rainfall rasters, and the Nairobi analysis notebook.
 - `Austria_Road_Safety/` — Austrian road-safety notebook.
 - `requirements.txt` — shared Python analysis and local API dependencies.
 
@@ -62,7 +62,7 @@ See `Victoria_Road_Crash/docs/methodology.md` for data definitions and limitatio
 
 ## Nairobi and Austria notebooks
 
-Nairobi files are kept under `Nairobi_Road_Crash/`; Austria work is under `Austria_Road_Safety/`. Use the notebook-specific data folders and confirm each notebook's source area before comparing results across projects.
+Nairobi files are kept under `Victoria_Road_Crash_One/`; Austria work is under `Austria_Road_Safety/`. Use the notebook-specific data folders and confirm each notebook's source area before comparing results across projects.
 
 ## Responsible use
 
