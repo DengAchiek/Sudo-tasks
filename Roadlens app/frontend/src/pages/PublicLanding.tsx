@@ -5,7 +5,7 @@ import { ArrowDownRight, ArrowRight, ArrowUpRight, Check, ChevronDown, Info, Map
 import { BrandMark } from "../components/Brand";
 import { PublicHeader } from "../components/PublicHeader";
 import { VictoriaMap } from "../components/VictoriaMap";
-import { isDemoMode, roadlensApi } from "../api/client";
+import { roadlensApi } from "../api/client";
 import { useRoadlensData } from "../hooks/useRoadlensData";
 import { useAuth } from "../auth/AuthContext";
 import type { Hotspot, Period, RiskLevel } from "../types/analytics";
@@ -17,10 +17,10 @@ const countColors: Record<RiskLevel, string> = {
 };
 
 const periodLabels: Record<Period, string> = {
-  "30d": "Last 30 days",
-  "90d": "Last 90 days",
-  "12m": "Last 12 months",
-  all: "All available data",
+  "30d": "2012–2015",
+  "90d": "2016–2019",
+  "12m": "2020–2023",
+  all: "All years",
 };
 
 function updatedLabel(value?: string) {
@@ -87,10 +87,10 @@ function LocationDetails({ point, onClear }: { point: Hotspot | null; onClear: (
     <h3>{point.name}</h3>
     <p>{point.summary || "Crash reports were returned for this location."}</p>
     <div className="lp-location-metrics">
-      <div><strong>{point.incidents.toLocaleString()}</strong><span>reported crashes</span></div>
-      <div><strong>{point.fatalities.toLocaleString()}</strong><span>people killed</span></div>
+      <div><strong>{point.incidents.toLocaleString()}</strong><span>coded observations</span></div>
+      <div><strong>{(point.fatalityMentions ?? 0).toLocaleString()}</strong><span>rows with fatality terms</span></div>
     </div>
-    <div className="lp-location-road-user"><span>Most common crash type</span><strong>{point.mainCrashType || "Not provided"}</strong></div>
+    <div className="lp-location-road-user"><span>Most common report tag</span><strong>{point.mainCrashType || "Not provided"}</strong></div>
   </div>;
 }
 
@@ -124,7 +124,7 @@ export function PublicLanding() {
   ), [crashType, level, liveLocations]);
   const visibleSelected = filteredLocations.find((location) => location.id === selectedLocation?.id) ?? null;
 
-  const accidentMetric = overview?.metrics.find((metric) => /accident|crash/i.test(metric.label));
+  const accidentMetric = overview?.metrics.find((metric) => /^coded observations$/i.test(metric.label));
   const liveOverview = overviewMeta?.mode === "live";
   const liveHotspots = hotspotMeta?.mode === "live";
   const hasLocationData = liveLocations.length > 0;
@@ -142,29 +142,29 @@ export function PublicLanding() {
       <section className="lp-hero" aria-labelledby="lp-hero-title">
         <div className="lp-hero-inner">
           <motion.div className="lp-hero-copy" initial={fadeInitial} animate={{ opacity: 1, y: 0 }} transition={fadeTransition}>
-            <span className="lp-eyebrow"><i /> VICTORIA ROAD SAFETY INTELLIGENCE</span>
-            <h1 id="lp-hero-title">Making Victoria’s roads safer, <em>one insight at a time.</em></h1>
-            <p>RoadLens transforms road accident data into meaningful insights, helping identify dangerous locations, understand accident patterns and support safer roads across Victoria.</p>
+            <span className="lp-eyebrow"><i /> NAIROBI ROAD SAFETY INTELLIGENCE</span>
+            <h1 id="lp-hero-title">Making Nairobi’s roads safer, <em>one insight at a time.</em></h1>
+            <p>RoadLens maps Kenya crash reports around Nairobi to help explore recorded locations and patterns.</p>
             <div className="lp-hero-actions">
               <Link className="lp-button lp-button-primary" to={user ? "/analytics/accidents" : "/login"}>Explore Road Data <ArrowRight size={16} /></Link>
               <a className="lp-button lp-button-secondary" href="#about">Learn More <ChevronDown size={15} /></a>
             </div>
-            <div className="lp-hero-note"><MapPin size={15} /><span>Built for better road safety decisions across the State of Victoria.</span></div>
+            <div className="lp-hero-note"><MapPin size={15} /><span>Kenya Ma3Route records · map centered on Nairobi.</span></div>
           </motion.div>
 
           <motion.div className="lp-hero-visual" initial={reduceMotion ? false : { opacity: 0, scale: 0.985 }} animate={{ opacity: 1, scale: 1 }} transition={{ ...fadeTransition, delay: reduceMotion ? 0 : 0.08 }}>
             <div className="lp-map-preview-card">
               <div className="lp-map-preview-heading">
-                <div><span className="lp-map-status-dot" /> VICTORIA, AUSTRALIA</div>
+                <div><span className="lp-map-status-dot" /> NAIROBI, KENYA</div>
                 <span>{liveHotspots ? "CONNECTED DATA" : hasLocationData ? "HISTORICAL DATA" : "ROAD NETWORK"}</span>
               </div>
               <div className="lp-hero-map">
-                <VictoriaMap points={liveLocations.slice(0, 5)} preview scaleMarkers sourceLabel={liveHotspots ? "CONNECTED CRASH LOCATIONS" : "OPENSTREETMAP ROAD NETWORK"} />
+                <VictoriaMap points={liveLocations.slice(0, 5)} preview scaleMarkers sourceLabel={liveHotspots ? "CONNECTED CRASH LOCATIONS" : "MA3ROUTE CRASH RECORDS"} />
                 {!hasLocationData && !hotspotsLoading && <div className="lp-hero-map-note"><MapPin size={15} /><span>{hotspotsError ? "Crash locations could not be loaded" : "Crash locations are not available"}</span></div>}
               </div>
               <div className="lp-map-preview-foot"><span>OpenStreetMap road context</span><span>Historical crash records</span></div>
             </div>
-            <div className="lp-map-callout"><span><ArrowDownRight size={17} /></span><div><strong>Evidence for safer roads</strong><small>Location · timing · crash type</small></div><Check size={16} /></div>
+            <div className="lp-map-callout"><span><ArrowDownRight size={17} /></span><div><strong>Evidence for safer roads</strong><small>Location · timing · report tag</small></div><Check size={16} /></div>
           </motion.div>
         </div>
         <a className="lp-scroll-link" href="#map">Explore the map <ChevronDown size={14} /></a>
@@ -174,7 +174,7 @@ export function PublicLanding() {
         <div className="lp-section-shell">
           <div className="lp-section-intro" id="about">
             <div>
-              <span className="lp-section-kicker">A CLEARER VIEW OF VICTORIA</span>
+              <span className="lp-section-kicker">A CLEARER VIEW OF NAIROBI</span>
               <h2 id="lp-map-title">Explore reported crash locations.</h2>
             </div>
             <p>Use the map to review locations returned by the connected road safety service. Past reports describe what happened; they do not predict the next crash.</p>
@@ -182,11 +182,11 @@ export function PublicLanding() {
 
           <div className="lp-map-workspace">
             <div className="lp-map-toolbar" aria-label="Map filters">
-              <label><span>REPORTING PERIOD</span><select value={period} onChange={(event) => { setPeriod(event.target.value as Period); setSelectedLocation(null); }} aria-label="Reporting period" disabled={isDemoMode}>
+              <label><span>REPORTING PERIOD</span><select value={period} onChange={(event) => { setPeriod(event.target.value as Period); setSelectedLocation(null); }} aria-label="Reporting period">
                 {(Object.keys(periodLabels) as Period[]).map((key) => <option key={key} value={key}>{periodLabels[key]}</option>)}
               </select></label>
-              <label><span>CRASH TYPE</span><select value={crashType} onChange={(event) => setCrashType(event.target.value)} aria-label="Crash type" disabled={!crashTypes.length}>
-                <option value="all">All crash types</option>
+              <label><span>REPORT TAG</span><select value={crashType} onChange={(event) => setCrashType(event.target.value)} aria-label="Report tag" disabled={!crashTypes.length}>
+                <option value="all">All report tags</option>
                 {crashTypes.map((name) => <option key={name} value={name}>{name}</option>)}
               </select></label>
               <label><span>REPORTED LEVEL</span><select value={level} onChange={(event) => setLevel(event.target.value as RiskLevel | "all")} aria-label="Reported location level">
@@ -199,7 +199,7 @@ export function PublicLanding() {
 
             <div className="lp-map-content">
               <div className="lp-map-canvas">
-                <VictoriaMap points={filteredLocations} onSelect={setSelectedLocation} selectedId={visibleSelected?.id} scaleMarkers={scaleMarkers} sourceLabel={liveHotspots ? "CONNECTED CRASH LOCATIONS" : "VICTORIA HISTORICAL CRASH RECORDS"} />
+                <VictoriaMap points={filteredLocations} onSelect={setSelectedLocation} selectedId={visibleSelected?.id} scaleMarkers={scaleMarkers} sourceLabel={liveHotspots ? "CONNECTED CRASH LOCATIONS" : "MA3ROUTE HISTORICAL RECORDS"} />
                 {!hasLocationData && !hotspotsLoading && <div className="lp-map-empty" role="status">
                   <Info size={18} />
                   <strong>{hotspotsError ? "Crash locations could not be loaded" : "No crash locations are available"}</strong>
@@ -248,11 +248,11 @@ export function PublicLanding() {
             <p>These indicators summarize what the connected service has returned. They are not forecasts or official totals unless the source confirms them.</p>
           </div>
           <div className="lp-impact-grid">
-            <article><span>01</span><strong><AnimatedValue value={valueOrUnavailable(liveLocations.length, hotspotMeta?.mode, hotspotsLoading)} /></strong><h3>Mapped report cells</h3><p>{liveHotspots ? "Locations returned for the selected reporting period." : "Top location cells in the supplied Victoria crash snapshot."}</p></article>
-            <article><span>02</span><strong><AnimatedValue value={accidentValue} /></strong><h3>Recorded crash records</h3><p>{accidentMetric?.helper || "Cleaned historical records across Victoria."}</p></article>
+            <article><span>01</span><strong><AnimatedValue value={valueOrUnavailable(liveLocations.length, hotspotMeta?.mode, hotspotsLoading)} /></strong><h3>Mapped report bins</h3><p>{liveHotspots ? "Locations returned for the selected reporting period." : "Kenya location bins shown with Nairobi map focus."}</p></article>
+            <article><span>02</span><strong><AnimatedValue value={accidentValue} /></strong><h3>Coded observations</h3><p>{accidentMetric?.helper || "Supplied Ma3Route observations across Kenya."}</p></article>
             <article><span>03</span><strong><AnimatedValue value={riskValue} /></strong><h3>Descriptive crash patterns</h3><p>{liveRisk ? "Conditions returned for review in the connected analysis." : "Observed shares by recorded condition; not causal estimates."}</p></article>
           </div>
-          <div className="lp-impact-source"><Info size={15} /><span>{liveOverview || liveHotspots || liveRisk ? "Source: RoadLens analytics service and OpenStreetMap road tiles." : "Source: supplied Victoria Road Crash Relational Dataset and OpenStreetMap road tiles."}</span><small>{overviewMeta?.mode === "demo" ? overviewMeta.updatedAt : updatedLabel(dataUpdatedAt)}</small></div>
+          <div className="lp-impact-source"><Info size={15} /><span>{liveOverview || liveHotspots || liveRisk ? "Source: RoadLens analytics service and OpenStreetMap road tiles." : "Source: supplied Ma3Route algorithm-coded and manually coded datasets; tags are unverified."}</span><small>{overviewMeta?.mode === "demo" ? updatedLabel(overviewMeta.updatedAt) : updatedLabel(dataUpdatedAt)}</small></div>
         </div>
       </section>
     </main>
@@ -260,13 +260,13 @@ export function PublicLanding() {
     <footer className="lp-footer">
       <div className="lp-footer-main">
         <div className="lp-footer-brand">
-          <Link className="lp-brand" to="/" aria-label="RoadLens home"><BrandMark /><span><strong>RoadLens</strong><small>VICTORIA ROAD SAFETY</small></span></Link>
-          <p>Clearer road safety information for better decisions across Victoria.</p>
+          <Link className="lp-brand" to="/" aria-label="RoadLens home"><BrandMark /><span><strong>RoadLens</strong><small>NAIROBI ROAD SAFETY</small></span></Link>
+          <p>Clearer road safety information for better decisions across Nairobi.</p>
         </div>
         <nav aria-label="Footer navigation"><a href="#about">About</a><a href="#insights">Insights</a><a href="#map">Explore Map</a></nav>
         <div className="lp-footer-sources"><span>MAP DATA</span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors <ArrowUpRight size={13} /></a><small>{updatedLabel(dataUpdatedAt)}</small></div>
       </div>
-      <div className="lp-footer-bottom"><span>© {new Date().getFullYear()} RoadLens Victoria</span><span>Road safety decisions start with good evidence.</span></div>
+      <div className="lp-footer-bottom"><span>© {new Date().getFullYear()} RoadLens Nairobi</span><span>Road safety decisions start with good evidence.</span></div>
     </footer>
   </div>;
 }

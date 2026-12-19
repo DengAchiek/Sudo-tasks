@@ -161,13 +161,13 @@ function readClickedItem(item: HTMLElement, pageName: string, periodLabel: strin
     title,
     description,
     entries: [{ label: "Reporting period", value: periodLabel }, ...entries.slice(0, 8)],
-    note: demo ? "Details are calculated from the supplied Victoria crash snapshot." : "Details are limited to the selected item in the connected dashboard data.",
+    note: demo ? "Details use supplied Kenya Ma3Route records; maps are centered on Nairobi." : "Details are limited to the selected item in the connected dashboard data.",
   };
 }
 
 function isCardInteractionExcluded(target: Element): boolean {
   if (target.closest(".cluster-list-item")) return false;
-  return Boolean(target.closest("a,button,input,select,textarea,form,label,[role='button'],[role='link'],.admin-dashboard,.admin-interactive-card,.analytics-detail-card,.overview-map,.hotspot-large-map,.victoria-map,.map-layer-switch,.map-filter-row,.recharts-wrapper"));
+  return Boolean(target.closest("a,button,input,select,textarea,form,label,[role='button'],[role='link'],.admin-dashboard,.admin-interactive-card,.analytics-detail-card,.overview-map,.hotspot-large-map,.nairobi-map,.map-layer-switch,.map-filter-row,.recharts-wrapper"));
 }
 
 const navGroups: Array<{ label: string; items: Array<{ label: string; path: string; icon: LucideIcon }> }> = [
@@ -210,9 +210,8 @@ export function AnalyticsLayout() {
   const pageName = location.pathname.endsWith("/accidents") ? "Accident analysis" : location.pathname.endsWith("/hotspots") ? "Crash locations" : location.pathname.endsWith("/severity") ? "Severity" : location.pathname.endsWith("/risk-factors") ? "Risk factors" : location.pathname.endsWith("/optimization") ? "Placement analysis" : location.pathname.endsWith("/predictions") ? "Response workflow" : location.pathname.endsWith("/emergency-centers") ? "Emergency stations" : location.pathname.endsWith("/emergency") ? "Crash-site response" : location.pathname.endsWith("/settings") ? "Settings" : location.pathname.endsWith("/admin") ? "Application health" : "Overview";
   const searchable = location.pathname === "/analytics" || location.pathname === "/analytics/hotspots";
   const periodRelevant = !["/predictions", "/optimization", "/settings"].some((path) => location.pathname.endsWith(path));
-  const periodLabel = isDemoMode
-    ? period === "all" ? "Victoria historical dataset" : `${({ "30d": "Last 30 days", "90d": "Last 90 days", "12m": "Last 12 months", all: "All available data" } satisfies Record<Period, string>)[period]} · historical records`
-    : ({ "30d": "Last 30 days", "90d": "Last 90 days", "12m": "Last 12 months", all: "All available data" } satisfies Record<Period, string>)[period];
+  const periodNames: Record<Period, string> = { "30d": "2012–2015", "90d": "2016–2019", "12m": "2020–2023", all: "All years" };
+  const periodLabel = isDemoMode ? `${periodNames[period]} · historical Ma3Route records` : periodNames[period];
   const presentCardDetail = (detail: DashboardDetail) => {
     setCardDetailMinimized(false);
     setCardDetail(detail);
@@ -272,13 +271,13 @@ export function AnalyticsLayout() {
       const title = heading.querySelector("h2")?.textContent?.trim() || pageName;
       const description = heading.querySelector("p")?.textContent?.trim() || `Dashboard panel in ${pageName}.`;
       const values = readPanelEntries(card);
-      presentCardDetail({ title, description, entries: [{ label: "Reporting period", value: periodLabel }, ...(values.length ? values : [{ label: "Panel", value: title }])], note: isDemoMode ? "Values shown here come from the supplied Victoria historical snapshot." : "Values shown here come from the connected dashboard data." });
+      presentCardDetail({ title, description, entries: [{ label: "Reporting period", value: periodLabel }, ...(values.length ? values : [{ label: "Panel", value: title }])], note: isDemoMode ? "Values shown here come from supplied Kenya Ma3Route records; maps are centered on Nairobi." : "Values shown here come from the connected dashboard data." });
       return;
     }
     const metricLabel = card.querySelector<HTMLElement>(".metric-tile-label")?.innerText.replace(/\s+0\d+$/u, "").trim();
     const value = card.querySelector<HTMLElement>(".metric-main-value")?.innerText.replace(/\s+/gu, " ").trim();
     if (metricLabel) {
-      presentCardDetail({ title: metricLabel, description: `Summary metric shown on ${pageName}.`, entries: [{ label: "Value", value: value || "—" }, { label: "Reporting period", value: periodLabel }], note: isDemoMode ? "This value is calculated from the supplied Victoria crash records." : "This value reflects the currently connected dashboard data." });
+      presentCardDetail({ title: metricLabel, description: `Summary metric shown on ${pageName}.`, entries: [{ label: "Value", value: value || "—" }, { label: "Reporting period", value: periodLabel }], note: isDemoMode ? "This value is calculated from supplied Kenya Ma3Route records." : "This value reflects the currently connected dashboard data." });
     }
   };
   const openSpecificItem = (item: HTMLElement) => {
@@ -319,17 +318,17 @@ export function AnalyticsLayout() {
   };
   return <div className="analytics-shell">
     <aside className={`analytics-sidebar ${mobileOpen ? "sidebar-open" : ""}`} aria-label="RoadLens workspace">
-      <Link className="brand brand-analytics" to="/" aria-label="RoadLens home"><BrandMark /><span><strong>RoadLens</strong><small>VICTORIA ROAD INTELLIGENCE</small></span></Link>
-      <div className="sidebar-location"><span className="location-dot" />STATE OF VICTORIA <span>↗</span></div>
+      <Link className="brand brand-analytics" to="/" aria-label="RoadLens home"><BrandMark /><span><strong>RoadLens</strong><small>NAIROBI ROAD INTELLIGENCE</small></span></Link>
+      <div className="sidebar-location"><span className="location-dot" />NAIROBI, KENYA <span>↗</span></div>
       <nav id="analytics-navigation" aria-label="Analytics navigation">{displayedGroups.map((group) => <div className="nav-group" key={group.label}><div className="nav-label">{group.label}</div>{group.items.map(({ label, path, icon: Icon }) => <NavLink key={path} to={path} end={path === "/analytics"} onClick={() => setMobileOpen(false)} className={({ isActive }) => `analytics-nav-link ${isActive ? "active" : ""}`}><Icon size={16} strokeWidth={1.8} /><span>{label}</span></NavLink>)}</div>)}</nav>
       <div className="sidebar-bottom"><div className="sidebar-foot"><div className="sidebar-foot-avatar">{user?.name.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase()}</div><div className="sidebar-account"><strong>{user?.name}</strong><span>{user?.email}</span></div><button className="sidebar-signout" type="button" onClick={handleSignOut} disabled={signingOut} aria-label={signingOut ? "Signing out" : "Sign out"} title={signingOut ? "Signing out" : "Sign out"}><LogOut size={14} /><span>{signingOut ? "Signing out…" : "Sign out"}</span></button></div>{signOutError && <small className="sidebar-signout-error" role="alert">{signOutError}</small>}</div>
     </aside>
     {mobileOpen && <button className="sidebar-scrim" type="button" onClick={() => setMobileOpen(false)} aria-label="Close navigation" />}
     <div className="analytics-main">
-      <header className="analytics-topbar"><div className="topbar-left"><button className="mobile-menu-button" type="button" aria-label="Open navigation" aria-expanded={mobileOpen} aria-controls="analytics-navigation" onClick={() => setMobileOpen(true)}><Menu size={19} /></button><div className="breadcrumbs"><span>Workspace</span><span>/</span><strong>{pageName}</strong></div></div><div className="topbar-right">{searchable && <label className="global-search"><Search size={15} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search Victoria crash locations" aria-label="Search Victoria crash locations" /></label>}{periodRelevant && <label className="period-select"><Clock3 size={14} /><select value={period} onChange={(event) => setPeriod(event.target.value as Period)} aria-label="Reporting period"><option value="30d">Last 30 days</option><option value="90d">Last 90 days</option><option value="12m">Last 12 months</option><option value="all">All available</option></select><ChevronDown size={13} /></label>}<Badge className={isDemoMode ? "demo-badge" : "live-data-badge"}><span />{isDemoMode ? "HISTORICAL DATA" : "BACKEND DATA"}</Badge></div></header>
+      <header className="analytics-topbar"><div className="topbar-left"><button className="mobile-menu-button" type="button" aria-label="Open navigation" aria-expanded={mobileOpen} aria-controls="analytics-navigation" onClick={() => setMobileOpen(true)}><Menu size={19} /></button><div className="breadcrumbs"><span>Workspace</span><span>/</span><strong>{pageName}</strong></div></div><div className="topbar-right">{searchable && <label className="global-search"><Search size={15} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search Nairobi crash locations" aria-label="Search Nairobi crash locations" /></label>}{periodRelevant && <label className="period-select"><Clock3 size={14} /><select value={period} onChange={(event) => setPeriod(event.target.value as Period)} aria-label="Reporting period"><option value="30d">2012–2015</option><option value="90d">2016–2019</option><option value="12m">2020–2023</option><option value="all">All years</option></select><ChevronDown size={13} /></label>}<Badge className={isDemoMode ? "demo-badge" : "live-data-badge"}><span />{isDemoMode ? "HISTORICAL DATA" : "BACKEND DATA"}</Badge></div></header>
       <main ref={contentRef} className="analytics-content" onClick={handleCardClick} onKeyDown={handleCardKeyDown}><Outlet context={{ period, search, setPeriod, setSearch, showDetail } satisfies AnalyticsContext} /></main>
       {cardDetail && cardDetailMinimized && <button type="button" className="detail-restore-control" onClick={() => setCardDetailMinimized(false)}><Maximize2 size={15} />Restore details</button>}
-      {cardDetail && !cardDetailMinimized && <DetailPopup detail={cardDetail} sourceLabel={isDemoMode ? "Victoria historical dataset" : "Connected analytics service"} sectionLabel="Metric Details" closeRef={cardDetailCloseRef} onMinimize={() => setCardDetailMinimized(true)} onClose={() => setCardDetail(null)} />}
+      {cardDetail && !cardDetailMinimized && <DetailPopup detail={cardDetail} sourceLabel={isDemoMode ? "Kenya Ma3Route dataset · Nairobi map focus" : "Connected analytics service"} sectionLabel="Metric Details" closeRef={cardDetailCloseRef} onMinimize={() => setCardDetailMinimized(true)} onClose={() => setCardDetail(null)} />}
     </div>
   </div>;
 }

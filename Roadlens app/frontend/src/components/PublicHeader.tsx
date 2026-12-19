@@ -17,7 +17,7 @@ export function PublicHeader() {
     <div className="lp-header-inner">
       <Link className="lp-brand" to="/" aria-label="RoadLens home" onClick={closeMenu}>
         <BrandMark />
-        <span><strong>RoadLens</strong><small>VICTORIA ROAD SAFETY</small></span>
+        <span><strong>RoadLens</strong><small>NAIROBI ROAD SAFETY</small></span>
       </Link>
       <nav className={`lp-nav ${menuOpen ? "lp-nav-open" : ""}`} aria-label="Main navigation">
         <Link to={sectionLink("about")} onClick={closeMenu}>About</Link>

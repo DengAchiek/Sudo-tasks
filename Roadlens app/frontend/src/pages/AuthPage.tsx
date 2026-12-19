@@ -46,12 +46,12 @@ export function AuthPage({ mode }: { mode: "login" | "register" | "admin-registe
       <Link className="brand brand-auth" to="/"><BrandMark />
       <span>
         <strong>RoadLens</strong>
-        <small>VICTORIA ROAD INTELLIGENCE</small>
+        <small>NAIROBI ROAD INTELLIGENCE</small>
       </span></Link>
       <div className="auth-story-copy">
-        <span className="auth-story-kicker"><MapPinned size={14} /> VICTORIA, AUSTRALIA</span>
+        <span className="auth-story-kicker"><MapPinned size={14} /> NAIROBI, KENYA</span>
         <h1>Insight for safer journeys.</h1>
-        <p>Sign in to explore road safety patterns, historical hotspots, and response planning tools for Victoria.</p>
+        <p>Sign in to explore road safety patterns, historical hotspots, and response planning tools for Nairobi.</p>
         <div className="auth-story-note">
           <ShieldCheck size={17} />
           <span>
@@ -76,7 +76,7 @@ export function AuthPage({ mode }: { mode: "login" | "register" | "admin-registe
           <span className="auth-lock-mark"><LockKeyhole size={19} /></span>
           <span className="auth-eyebrow">{isAdminRegistration ? "ADMIN INVITATION" : "ROADLENS WORKSPACE"}</span>
           <h2>{isAdminRegistration ? "Join as an administrator" : isRegister ? "Create your account" : "Welcome back"}</h2>
-          <p>{isAdminRegistration ? "Use the invited email address to activate administrator access." : isRegister ? "Register to get access to the road safety dashboard." : "Sign in to continue to your Victoria analytics dashboard."}</p>
+          <p>{isAdminRegistration ? "Use the invited email address to activate administrator access." : isRegister ? "Register to get access to the road safety dashboard." : "Sign in to continue to your Nairobi analytics dashboard."}</p>
         </div>
         <form className="auth-form" onSubmit={onSubmit}>
           {isAdminRegistration && !inviteToken && <div className="auth-error" role="alert">This invite link is incomplete. Ask an administrator for a fresh link.</div>}
@@ -109,7 +109,7 @@ export function AuthPage({ mode }: { mode: "login" | "register" | "admin-registe
           <span>Protected sign-in with a private, HTTP-only session cookie.</span>
           </div>
       </div>
-      <footer className="auth-panel-footer">© RoadLens Victoria <span>·</span> For research and decision support</footer>
+      <footer className="auth-panel-footer">© RoadLens Nairobi <span>·</span> For research and decision support</footer>
     </section>
   </main>;
 }

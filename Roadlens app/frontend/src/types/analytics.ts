@@ -48,6 +48,7 @@ export interface TrendPoint {
   accidents: number;
   fatalities?: number;
   injuries?: number;
+  observations?: number;
 }
 
 export interface DistributionPoint {
@@ -62,7 +63,10 @@ export interface Hotspot {
   latitude: number;
   longitude: number;
   incidents: number;
-  fatalities: number;
+  fatalities?: number;
+  fatalityMentions?: number;
+  reports?: number;
+  tagCounts?: Record<string, number>;
   severeCrashes?: number;
   level: RiskLevel;
   mainCrashType: string;

@@ -9,7 +9,7 @@ import type {
   SeverityData,
   Period,
 } from "../types/analytics";
-import dashboard from "./victoria-dashboard.json";
+import dashboard from "./nairobi-dashboard.json";
 
 export const demoMeta: ApiMeta = { mode: "demo", updatedAt: dashboard.meta.endDate };
 export const demoOverview = dashboard.overview as OverviewData;

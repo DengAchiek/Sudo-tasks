@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState, type FormEvent, type Keyboard
 import { Area, AreaChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Activity, AlertTriangle, Check, Clock3, Copy, Eye, Gauge, Info, Maximize2, RefreshCw, Users, UserPlus } from "lucide-react";
 import { createAdminInvite, loadAdminMetrics, type AdminInvite } from "../api/admin";
-import evaluationData from "../api/model-evaluation.json";
 import { DetailPopup } from "../components/DetailPopup";
 import { Badge, Button, Card, ErrorState, LoadingState, PanelHeading } from "../components/ui";
 import type { AdminMetrics, AdminRange } from "../types/analytics";
@@ -12,7 +11,6 @@ const ranges: Array<{ value: AdminRange; label: string }> = [
   { value: "7d", label: "7 days" },
   { value: "30d", label: "30 days" },
 ];
-const confusionClassNames = ["Other injury", "Fatal or serious"];
 
 interface DetailEntry { label: string; value: string }
 interface DashboardDetail {
@@ -26,9 +24,6 @@ function formatCount(value: number) {
   return new Intl.NumberFormat().format(value);
 }
 
-function formatPercent(value: number) {
-  return `${(value * 100).toFixed(1)}%`;
-}
 
 function formatTimelineLabel(timestamp: number, range: AdminRange) {
   const date = new Date(timestamp * 1000);
@@ -125,37 +120,6 @@ export function AdminDashboardPage() {
   }));
   const summary = metrics?.summary;
   const rangeLabel = ranges.find((item) => item.value === range)?.label ?? "24 hours";
-  const boostingModel = evaluationData.classifiers.find((model) => model.name === "Histogram gradient boosting");
-  const severeMissPercent = boostingModel && evaluationData.split.testSevereRows
-    ? boostingModel.confusionMatrix.falseNegative / evaluationData.split.testSevereRows * 100
-    : 0;
-  const modelSizeData = evaluationData.classifiers
-    .map((model) => ({
-      name: model.name,
-      artifactSizeKB: model.artifactSizeKB,
-      accuracy: model.accuracy * 100,
-      severeF1: model.severeF1 * 100,
-      logLoss: model.logLoss,
-      latencyMs: model.inferenceMsPer1000,
-    }))
-    .sort((left, right) => left.artifactSizeKB - right.artifactSizeKB);
-  const confusionMatrices = evaluationData.classifiers.map((model) => ({
-    ...model,
-    matrix: [
-      [model.confusionMatrix.trueNegative, model.confusionMatrix.falsePositive],
-      [model.confusionMatrix.falseNegative, model.confusionMatrix.truePositive],
-    ],
-  }));
-  const evaluationHistoryData = evaluationData.history.map((snapshot) => {
-    const logistic = snapshot.models.find((model) => model.name === "Logistic regression");
-    const boosting = snapshot.models.find((model) => model.name === "Histogram gradient boosting");
-    return {
-      evaluationDate: snapshot.generatedAt,
-      splitMethod: snapshot.splitMethod,
-      logisticF1: logistic ? logistic.severeF1 * 100 : null,
-      boostingF1: boosting ? boosting.severeF1 * 100 : null,
-    };
-  });
   const showDetail = (title: string, description: string, entries: DetailEntry[], note: string) => {
     setDetailMinimized(false);
     setSelectedDetail({
@@ -440,90 +404,8 @@ export function AdminDashboardPage() {
       </div>
 
       <Card className="admin-model-evaluation-card">
-        <PanelHeading title="Machine-learning evaluation and performance" detail="Notebook models · stratified holdout results" action={<Badge className="admin-evaluation-badge">EVALUATED</Badge>} />
-        <div className="admin-model-evaluation-meta">
-          <span>{evaluationData.split.method}</span>
-          <span>Train: {formatCount(evaluationData.split.trainRows)}</span>
-          <span>Holdout: {formatCount(evaluationData.split.testRows)} · {formatCount(evaluationData.split.testNonSevereRows)} other injury · {formatCount(evaluationData.split.testSevereRows)} fatal or serious</span>
-          <span>Source period: {evaluationData.split.sourceStart}–{evaluationData.split.sourceEnd}</span>
-          <span>Report: {new Date(evaluationData.generatedAt).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" })}</span>
-        </div>
-        <div className="admin-model-table-scroll"><table className="admin-model-performance-table">
-          <caption className="visually-hidden">Classifier scores on the notebook’s stratified 80/20 holdout. Severe precision, recall, and F1 refer to fatal or serious crashes.</caption>
-          <thead><tr><th scope="col">MODEL</th><th scope="col">ACCURACY</th><th scope="col">BALANCED</th><th scope="col">SEVERE PRECISION</th><th scope="col">SEVERE RECALL</th><th scope="col">SEVERE F1</th><th scope="col">ROC AUC</th><th scope="col">SEVERE MISSED</th></tr></thead>
-          <tbody>
-            <tr className="admin-model-baseline"><th scope="row">Always non-severe <small>reference</small></th><td>{formatPercent(evaluationData.majorityBaseline.accuracy)}</td><td>{formatPercent(evaluationData.majorityBaseline.balancedAccuracy)}</td><td>0.0%</td><td>0.0%</td><td>0.0%</td><td>—</td><td>{formatCount(evaluationData.split.testSevereRows)}</td></tr>
-            {evaluationData.classifiers.map((model) => <tr key={model.artifact}>
-              <th scope="row"><strong>{model.name}</strong><code>{model.artifact}</code></th>
-              <td>{formatPercent(model.accuracy)}</td><td>{formatPercent(model.balancedAccuracy)}</td>
-              <td>{formatPercent(model.severePrecision)}</td><td>{formatPercent(model.severeRecall)}</td>
-              <td>{formatPercent(model.severeF1)}</td><td>{formatPercent(model.rocAuc)}</td>
-              <td>{formatCount(model.confusionMatrix.falseNegative)}</td>
-            </tr>)}
-          </tbody>
-        </table></div>
-        <section className="admin-confusion-section" aria-labelledby="admin-confusion-title">
-          <PanelHeading title="Confusion matrices" detail="Same notebook holdout · actual rows, predicted columns" />
-          <div className="admin-confusion-grid">{confusionMatrices.map((model) => <div className="admin-confusion-card" key={model.name}>
-            <h3>{model.name}</h3>
-            <div className="admin-confusion-table-scroll"><table className="admin-confusion-table">
-              <caption>{model.name} · actual rows, predicted columns</caption>
-              <thead><tr><th scope="col">ACTUAL / PREDICTED</th>{confusionClassNames.map((name) => <th scope="col" key={name}>{name}</th>)}</tr></thead>
-              <tbody>{confusionClassNames.map((name, row) => <tr key={name}><th scope="row">{name}</th>{model.matrix[row].map((value, column) => <td className={row === column ? "admin-confusion-correct" : "admin-confusion-error"} key={`${row}-${column}`}>{formatCount(value)}</td>)}</tr>)}</tbody>
-            </table></div>
-          </div>)}</div>
-          <div className="admin-confusion-source"><Info size={14} /><span><a href="https://github.com/DengAchiek/Sudo-tasks/blob/main/Victoria_Road_Crash/notebooks/03_machine_learning/Road_Safety_in_Victoria.ipynb" target="_blank" rel="noreferrer">Notebook source</a>. Counts and scores use the same stratified, seed-42 holdout; fatal or serious is the positive class.</span></div>
-        </section>
-        <div className="admin-model-chart-grid">
-          <section className="admin-model-chart-card" aria-label="Holdout score by model artifact size">
-            <div className="admin-model-chart-heading"><strong>Accuracy and loss vs size</strong><span>Victoria holdout</span></div>
-            <div className="admin-model-chart-area"><ResponsiveContainer width="100%" height="100%"><LineChart accessibilityLayer data={modelSizeData} margin={{ top: 8, right: 10, left: -18, bottom: 2 }}>
-              <CartesianGrid stroke="#496672" strokeOpacity={.28} vertical={false} />
-              <XAxis type="number" dataKey="artifactSizeKB" name="Artifact size" unit=" KB" domain={["dataMin", "dataMax"]} axisLine={false} tickLine={false} tick={{ fill: "#c1d0d5", fontSize: 10 }} tickFormatter={(value: number) => value.toFixed(1)} />
-              <YAxis yAxisId="scores" domain={[0, 100]} axisLine={false} tickLine={false} tick={{ fill: "#c1d0d5", fontSize: 10 }} tickFormatter={(value: number) => `${value}%`} />
-              <YAxis yAxisId="loss" orientation="right" domain={[0, 1]} axisLine={false} tickLine={false} tick={{ fill: "#c1d0d5", fontSize: 10 }} tickFormatter={(value: number) => value.toFixed(1)} />
-              <Tooltip contentStyle={{ border: "1px solid #3a5b68", borderRadius: 8, background: "#0e2632", color: "#edf5f7", fontSize: 11 }} labelFormatter={(value) => `Artifact size: ${Number(value).toFixed(1)} KB`} formatter={(value, name) => [name === "Log loss · lower is better" ? Number(value).toFixed(3) : `${Number(value).toFixed(1)}%`, name]} />
-              <Legend wrapperStyle={{ color: "#c1d0d5", fontSize: 10 }} />
-              <Line yAxisId="scores" type="linear" dataKey="accuracy" name="Accuracy" stroke="#78aef5" strokeWidth={2} dot={{ r: 4 }} activeDot={{ r: 5 }} />
-              <Line yAxisId="scores" type="linear" dataKey="severeF1" name="Severe F1" stroke="#55cbb6" strokeWidth={2} dot={{ r: 4 }} activeDot={{ r: 5 }} />
-              <Line yAxisId="loss" type="linear" dataKey="logLoss" name="Log loss · lower is better" stroke="#f1bd67" strokeWidth={2} dot={{ r: 4 }} activeDot={{ r: 5 }} />
-            </LineChart></ResponsiveContainer></div>
-            <small>Stored artifact size (KB) is the scale proxy; these models do not have billion-scale parameter counts.</small>
-          </section>
-          <section className="admin-model-chart-card" aria-label="Inference latency by model artifact size">
-            <div className="admin-model-chart-heading"><strong>Inference cost vs size</strong><span>Median CPU time</span></div>
-            <div className="admin-model-chart-area"><ResponsiveContainer width="100%" height="100%"><LineChart accessibilityLayer data={modelSizeData} margin={{ top: 8, right: 10, left: -10, bottom: 2 }}>
-              <CartesianGrid stroke="#496672" strokeOpacity={.28} vertical={false} />
-              <XAxis type="number" dataKey="artifactSizeKB" name="Artifact size" unit=" KB" domain={["dataMin", "dataMax"]} axisLine={false} tickLine={false} tick={{ fill: "#c1d0d5", fontSize: 10 }} tickFormatter={(value: number) => value.toFixed(1)} />
-              <YAxis axisLine={false} tickLine={false} tick={{ fill: "#c1d0d5", fontSize: 10 }} />
-              <Tooltip contentStyle={{ border: "1px solid #3a5b68", borderRadius: 8, background: "#0e2632", color: "#edf5f7", fontSize: 11 }} labelFormatter={(value) => `Artifact size: ${Number(value).toFixed(1)} KB`} formatter={(value) => `${Number(value).toFixed(2)} ms / 1,000 rows`} />
-              <Line type="linear" dataKey="latencyMs" name="Prediction latency" stroke="#f1bd67" strokeWidth={2} dot={{ r: 4 }} activeDot={{ r: 5 }} />
-            </LineChart></ResponsiveContainer></div>
-            <small>Five timed batches after warm-up; artifact size is storage footprint, not peak runtime RAM.</small>
-          </section>
-          <section className="admin-model-chart-card admin-model-history-card" aria-label="Severe F1 across evaluation snapshots">
-            <div className="admin-model-chart-heading"><strong>Performance over evaluation runs</strong><span>{formatCount(evaluationHistoryData.length)} saved snapshots</span></div>
-            <div className="admin-model-history-chart"><ResponsiveContainer width="100%" height="100%"><LineChart accessibilityLayer data={evaluationHistoryData} margin={{ top: 8, right: 12, left: -12, bottom: 2 }}>
-              <CartesianGrid stroke="#496672" strokeOpacity={.28} vertical={false} />
-              <XAxis dataKey="evaluationDate" axisLine={false} tickLine={false} tick={{ fill: "#c1d0d5", fontSize: 10 }} tickFormatter={(value: string) => new Date(value).toLocaleDateString([], { month: "short", day: "numeric" })} />
-              <YAxis domain={[0, 100]} axisLine={false} tickLine={false} tick={{ fill: "#c1d0d5", fontSize: 10 }} tickFormatter={(value: number) => `${value}%`} />
-              <Tooltip contentStyle={{ border: "1px solid #3a5b68", borderRadius: 8, background: "#0e2632", color: "#edf5f7", fontSize: 11 }} labelFormatter={(value) => {
-                const snapshot = evaluationData.history.find((item) => item.generatedAt === value);
-                return `Run ${new Date(String(value)).toLocaleString()} · ${snapshot?.splitMethod ?? "unknown split"}`;
-              }} formatter={(value) => `${Number(value).toFixed(1)}%`} />
-              <Legend wrapperStyle={{ color: "#c1d0d5", fontSize: 10 }} />
-              <Line type="monotone" dataKey="logisticF1" name="Logistic regression · severe F1" stroke="#78aef5" strokeWidth={2} dot={{ r: 4 }} activeDot={{ r: 5 }} connectNulls />
-              <Line type="monotone" dataKey="boostingF1" name="Gradient boosting · severe F1" stroke="#55cbb6" strokeWidth={2} dot={{ r: 4 }} activeDot={{ r: 5 }} connectNulls />
-            </LineChart></ResponsiveContainer></div>
-            <small>Snapshots are added when model artifacts or the evaluation split change. Training-step and token history is not available for these saved classifiers.</small>
-          </section>
-        </div>
-        <div className="admin-cluster-evaluation">
-          <div><span>SPATIAL CLUSTERING</span><strong>{evaluationData.clustering.clusterCount} clusters · {formatCount(evaluationData.clustering.holdoutPoints)} holdout points</strong><small>{evaluationData.clustering.artifact}</small></div>
-          <div><span>HAVERSINE SILHOUETTE</span><strong>{evaluationData.clustering.silhouetteHaversine.toFixed(3)}</strong><small>Sample: {formatCount(evaluationData.clustering.sampledPoints)} points</small></div>
-          <div><span>MEAN DISTANCE TO CENTER</span><strong>{evaluationData.clustering.meanDistanceToCenterKm.toFixed(1)} km</strong><small>Median: {evaluationData.clustering.medianDistanceToCenterKm.toFixed(1)} km</small></div>
-        </div>
-        <div className="admin-model-evaluation-note"><Info size={15} /><span>The always-non-severe reference has higher raw accuracy but catches no severe crashes. Histogram gradient boosting misses {formatCount(boostingModel?.confusionMatrix.falseNegative ?? 0)} of {formatCount(evaluationData.split.testSevereRows)} severe holdout cases ({severeMissPercent.toFixed(1)}%). These are retrospective Victoria results, not live response performance.</span></div>
+        <PanelHeading title="Nairobi model evaluation" detail="No Nairobi evaluation artifact supplied" action={<Badge className="admin-evaluation-badge">NOT AVAILABLE</Badge>} />
+        <div className="admin-model-evaluation-note"><Info size={15} /><span>The model scores, confusion matrices, clustering results, and saved artifacts previously shown here are for the Victoria notebook. No matching Nairobi model evaluation is included with the supplied Kenya Ma3Route dataset, so those results are hidden from this workspace.</span></div>
       </Card>
 
       <div className="admin-footnote"><span>Metrics are grouped by minute and retained for 90 days.</span><span>Signed-in activity is grouped by account and minute; IP addresses and request-level histories are not stored.</span><span>Active users are signed-in accounts seen in the past 5 minutes.</span><span>Response times measure application request handling; external analytics API time is not included.</span></div>

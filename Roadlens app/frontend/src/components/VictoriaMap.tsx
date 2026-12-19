@@ -264,20 +264,20 @@ function ClusterMarker({ point, selected, radius, scaleMarkers, densityLayer, sh
   }, [onSelect, point, selected]);
 
   return <CircleMarker ref={markerRef} center={[point.latitude, point.longitude]} radius={radius} pathOptions={densityLayer && !selected ? { color: "transparent", fillColor: color, opacity: 0, fillOpacity: 0.01, weight: 1 } : { color, fillColor: color, fillOpacity: scaleMarkers ? .16 : .2, weight: scaleMarkers ? 1 : selected ? 3 : 2 }} eventHandlers={{ click: () => onSelect?.(point) }}>
-    <Tooltip direction="top" offset={[0, -7]}><strong>{point.name}</strong><br />{point.incidents.toLocaleString()} records · {countBands[point.level]} reports</Tooltip>
+    <Tooltip direction="top" offset={[0, -7]}><strong>{point.name}</strong><br />{point.incidents.toLocaleString()} observations · {countBands[point.level]}</Tooltip>
     {showSelectedCrashPopup && <Popup className="dispatch-crash-point-popup" autoPan={false} closeButton>
       <div className="dispatch-crash-popup-content">
-        <span className="dispatch-crash-popup-eyebrow">SELECTED HISTORICAL CRASH GROUP</span>
+        <span className="dispatch-crash-popup-eyebrow">SELECTED HISTORICAL REPORT GROUP</span>
         <strong className="dispatch-crash-popup-title">{point.name}</strong>
-        <div className="dispatch-crash-popup-metrics"><div><span>Records</span><strong>{point.incidents.toLocaleString()}</strong></div><div><span>Fatalities</span><strong>{point.fatalities.toLocaleString()}</strong></div></div>
-        <dl><div><dt>Most common type</dt><dd>{point.mainCrashType || "Not available"}</dd></div><div><dt>Count band</dt><dd>{countBands[point.level]}</dd></div><div><dt>Latest record</dt><dd>{point.latestCrashDate ? `${point.latestCrashDate}${point.latestCrashTime ? ` · ${point.latestCrashTime.slice(0, 5)}` : ""}` : "Not available"}</dd></div><div><dt>Coordinates</dt><dd>{point.latitude.toFixed(5)}, {point.longitude.toFixed(5)}</dd></div></dl>
-        <small>Grouped historical records · not a live incident</small>
+        <div className="dispatch-crash-popup-metrics"><div><span>Coded observations</span><strong>{point.incidents.toLocaleString()}</strong></div><div><span>Fatality-term rows</span><strong>{(point.fatalityMentions ?? 0).toLocaleString()}</strong></div></div>
+        <dl><div><dt>Most common report tag</dt><dd>{point.mainCrashType || "Not available"}</dd></div><div><dt>Count band</dt><dd>{countBands[point.level]} · by observation count</dd></div><div><dt>Latest record</dt><dd>{point.latestCrashDate ? `${point.latestCrashDate}${point.latestCrashTime ? ` · ${point.latestCrashTime.slice(0, 5)}` : ""}` : "Not available"}</dd></div><div><dt>Coordinates</dt><dd>{point.latitude.toFixed(5)}, {point.longitude.toFixed(5)}</dd></div></dl>
+        <small>Grouped Ma3Route observations · not a live incident</small>
       </div>
     </Popup>}
   </CircleMarker>;
 }
 
-export function VictoriaMap({ points, onSelect, selectedId, showSelectedCrashPopup = false, facilities = [], demandZones = [], compact = false, preview = false, scaleMarkers = false, reversePointOrder = true, densityLayer = false, crashRoadLayer = false, routeLayers = [], sourceLabel = "Map data", onMapChoose, chosenCoordinate, focusCoordinate, focusZoom = 13, routeOriginCoordinate, center = [-36.6, 145.35], zoom = 5.7, focusChosenCoordinate = true, routeCoordinates }: Props & { densityLayer?: boolean; crashRoadLayer?: boolean; routeLayers?: RouteLayer[] }) {
+export function VictoriaMap({ points, onSelect, selectedId, showSelectedCrashPopup = false, facilities = [], demandZones = [], compact = false, preview = false, scaleMarkers = false, reversePointOrder = true, densityLayer = false, crashRoadLayer = false, routeLayers = [], sourceLabel = "Map data", onMapChoose, chosenCoordinate, focusCoordinate, focusZoom = 13, routeOriginCoordinate, center = [-1.286, 36.817], zoom = 8.1, focusChosenCoordinate = true, routeCoordinates }: Props & { densityLayer?: boolean; crashRoadLayer?: boolean; routeLayers?: RouteLayer[] }) {
   const mapPoints = reversePointOrder ? [...points].reverse() : points;
   return <div className={`victoria-map ${compact ? "map-compact" : ""} ${preview ? "map-preview" : ""}`}>
     <MapContainer center={center} zoom={zoom} minZoom={3} maxZoom={18} scrollWheelZoom={!preview} zoomControl={false} dragging={!preview} doubleClickZoom={!preview} attributionControl>
