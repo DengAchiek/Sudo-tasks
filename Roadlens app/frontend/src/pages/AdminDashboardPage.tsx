@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
-import { Area, AreaChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Area, AreaChart, CartesianGrid, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Activity, AlertTriangle, Check, Clock3, Copy, Eye, Gauge, Info, Maximize2, RefreshCw, Users, UserPlus } from "lucide-react";
 import { createAdminInvite, loadAdminMetrics, type AdminInvite } from "../api/admin";
 import { DetailPopup } from "../components/DetailPopup";
